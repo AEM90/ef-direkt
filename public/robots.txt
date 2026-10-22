@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ef-direkt.de/sitemap.xml

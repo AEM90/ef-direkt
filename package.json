@@ -1,0 +1,29 @@
+{
+  "name": "ef-direkt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Website Energie & Finanz Direkt (Vue 3 + Vercel Serverless, SMTP)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "vite",
+    "dev:api": "node scripts/dev-api.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.2.0",
+    "@fontsource-variable/fraunces": "^5.2.0",
+    "busboy": "^1.6.0",
+    "nodemailer": "^6.9.16",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.0",
+    "mailparser": "^3.7.1",
+    "smtp-server": "^3.13.6",
+    "vite": "^5.4.0"
+  }
+}
