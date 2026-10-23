@@ -224,6 +224,26 @@ function buildMail(d, attachments) {
   return { text, html }
 }
 
+function buildConfirmation(d) {
+  const art = d.energieart === 'strom' ? 'Strom' : 'Gas'
+  const text = [
+    `Guten Tag ${d.name},`,
+    '',
+    `vielen Dank für Ihre Anfrage (${art}, ${d.verbrauch} kWh Jahresverbrauch). Sie ist bei uns eingegangen, wir melden uns in Kürze bei Ihnen.`,
+    '',
+    'Bitte antworten Sie bei Rückfragen einfach auf diese E-Mail.',
+    '',
+    'Ihr Team von Energie & Finanz Direkt',
+  ].join('\n')
+  const html =
+    `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">` +
+    `<p>Guten Tag ${esc(d.name)},</p>` +
+    `<p>vielen Dank für Ihre Anfrage (${art}, ${esc(d.verbrauch)} kWh Jahresverbrauch). Sie ist bei uns eingegangen, wir melden uns in Kürze bei Ihnen.</p>` +
+    `<p>Bitte antworten Sie bei Rückfragen einfach auf diese E-Mail.</p>` +
+    `<p>Ihr Team von Energie &amp; Finanz Direkt</p></div>`
+  return { text, html }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
@@ -285,6 +305,25 @@ export default async function handler(req, res) {
       throw new HttpError(502, 'Ihre Anfrage konnte technisch nicht zugestellt werden. Bitte versuchen Sie es später erneut oder kontaktieren Sie uns direkt.')
     }
     recent.set(fingerprint, now)
+
+    // Eingangsbestätigung an den Kunden, nur wenn E-Mail als Kontaktweg gewählt wurde.
+    // Kopie per BCC an MAIL_TO. Die interne Anfrage ist bereits zugestellt; ein Fehler hier
+    // ändert daran nichts und wird nur geloggt.
+    if (data.kontaktart === 'email') {
+      try {
+        const conf = buildConfirmation(data)
+        await transporter.sendMail({
+          from: cfg.from,
+          to: data.email,
+          bcc: cfg.to,
+          subject: 'Ihre Anfrage bei Energie & Finanz Direkt',
+          text: conf.text,
+          html: conf.html,
+        })
+      } catch (err) {
+        console.error('[anfrage] Bestätigungsmail fehlgeschlagen:', err.code || err.responseCode || err.message)
+      }
+    }
     return send(res, 200, { ok: true, message: 'Vielen Dank! Ihre Anfrage ist bei uns eingegangen. Wir melden uns über Ihren bevorzugten Kontaktweg.' })
   } catch (err) {
     if (err instanceof HttpError) return send(res, err.status, { ok: false, message: err.message, fields: err.fields })

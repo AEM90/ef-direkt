@@ -45,7 +45,7 @@ after(() => { api.close(); smtp.close() })
 test('gültige Anfrage mit PDF+PNG wird per SMTP zugestellt (Anhänge, Escaping, Reply-To)', async () => {
   const r = await post(valid(), [{ name: 'Abrechnung 2025.pdf', type: 'application/pdf', data: PDF }, { name: 'foto.png', type: 'image/png', data: PNG }])
   assert.equal(r.status, 200, JSON.stringify(r.body))
-  assert.equal(mails.length, 1)
+  assert.equal(mails.length, 2)
   const m = mails[0]
   assert.equal(m.to.text, 'to@example.com')
   assert.equal(m.replyTo.text, 'max@example.com')
@@ -53,6 +53,19 @@ test('gültige Anfrage mit PDF+PNG wird per SMTP zugestellt (Anhänge, Escaping,
   assert.match(m.attachments[0].filename, /^Abrechnung_2025\.pdf$/)
   assert.ok(m.html.includes('&lt;b&gt;Test&lt;/b&gt;'))
   assert.ok(m.text.includes('Jahresverbrauch: 3500 kWh'))
+  // Eingangsbestätigung an den Kunden, BCC an MAIL_TO, ohne Anhänge
+  const c = mails[1]
+  assert.equal(c.to.text, 'max@example.com')
+  assert.equal(c.attachments.length, 0)
+  assert.match(c.subject, /Ihre Anfrage/)
+  assert.ok(!c.text.includes('Abrechnung'))
+})
+test('Kontaktart Telefon: nur interne Mail, keine Kundenbestätigung', async () => {
+  const before = mails.length
+  const r = await post(valid({ kontaktart: 'telefon', telefon: '0171 1234567', email: '', name: 'Tel Kunde', strasse: 'Telefonweg 3' }))
+  assert.equal(r.status, 200, JSON.stringify(r.body))
+  assert.equal(mails.length, before + 1)
+  assert.equal(mails[before].to.text, 'to@example.com')
 })
 test('Validierung: fehlende Pflichtfelder liefern 422 mit Feldfehlern', async () => {
   const r = await post(valid({ vorversorger: '', plz: '12', agb: 'false', datenschutz: 'false' }))
