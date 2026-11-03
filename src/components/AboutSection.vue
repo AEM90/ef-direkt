@@ -1,3 +1,7 @@
+<script setup>
+import { company } from '../content/company.js'
+</script>
+
 <template>
   <section id="ueber-uns" class="about" aria-labelledby="about-title">
     <div class="wrap grid">
@@ -15,14 +19,16 @@
         <h2 id="about-title">Ihr Ansprechpartner: Sergej Leiker</h2>
         <p class="draft-tag">Textentwurf – wird vor Veröffentlichung durch Herrn Leiker geprüft und ergänzt</p>
         <p>
-          Hinter Energie &amp; Finanz Direkt steht Sergej Leiker. Mein Anspruch ist es, Ihre Energie- und Finanzthemen
-          verständlich einzuordnen und Ihnen einen festen Ansprechpartner zu bieten, statt Sie mit einer anonymen Hotline allein zu lassen.
+          Energie &amp; Finanz Direkt ist ein Einzelunternehmen von Sergej Leiker in {{ company.ort }}. Ich vermittle Strom- und Gaslieferverträge
+          und sehe mir Ihre aktuelle Situation persönlich an. Sie haben bei mir einen festen Ansprechpartner und erreichen mich auf dem Weg, den Sie bevorzugen.
         </p>
-        <p>
-          Persönlich, jährlich, optimiert: Das ist das Leitbild, nach dem ich arbeite. Sie schildern mir Ihre Situation,
-          ich sehe sie mir in Ruhe an und melde mich auf dem Weg bei Ihnen, den Sie bevorzugen.
-        </p>
-        <p class="sig">[PLATZHALTER: Qualifikationen, Erlaubnisse/Registrierungen, Werdegang und persönliche Worte von Sergej Leiker]</p>
+        <dl class="facts">
+          <div><dt>Was ich tue</dt><dd>Strom- und Gasverträge prüfen und passende Tarife vermitteln</dd></div>
+          <div><dt>Für wen</dt><dd>Privatkunden, ebenso Gewerbekunden</dd></div>
+          <div><dt>Was es Sie kostet</dt><dd>Nichts. Ich werde vom Energieversorger bzw. dessen Vertriebspartner vergütet, wenn ein Vertrag zustande kommt.</dd></div>
+          <div><dt>Wer Vertragspartner ist</dt><dd>Der Energieversorger. Ich bin Vermittler, nicht Lieferant.</dd></div>
+        </dl>
+        <p class="sig">[PLATZHALTER: Werdegang, Erfahrung und persönliche Worte von Sergej Leiker – nur Angaben, die er selbst bestätigt]</p>
         <a href="#anfrage" class="btn btn-dark">Gespräch anfragen</a>
       </div>
     </div>
@@ -43,5 +49,9 @@ figcaption { margin-top: .9rem; font-family: var(--font-display); font-size: 1.1
 .text h2 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); }
 .text p { max-width: 38rem; }
 .draft-tag { font-size: .85rem; font-weight: 700; background: #fff3d6; color: var(--gold-ink); padding: .35rem .8rem; border-radius: 99px; }
+.facts { display: grid; gap: .8rem; margin: 0; max-width: 38rem; width: 100%; }
+.facts > div { display: grid; gap: .15rem; padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
+.facts dt { font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-ink); }
+.facts dd { margin: 0; }
 .sig { color: var(--ink-soft); font-style: italic; border-left: 3px solid var(--gold-strong); padding-left: 1rem; }
 </style>

@@ -4,15 +4,20 @@
     <div class="wrap grid">
       <div class="copy">
         <p class="eyebrow">Persönlich · Jährlich · Optimiert</p>
-        <h1 id="hero-title">Ihre Energiekosten im Blick – <em>und Ihre Finanzen gleich mit.</em></h1>
+        <h1 id="hero-title">Ihre Energiekosten im Blick – <em>persönlich geprüft, für Sie kostenlos.</em></h1>
         <p class="lead">
-          Wir schauen persönlich auf Ihre Strom- und Gasverträge und darauf, was sie in Ihrem Gesamtbild bedeuten.
-          Senden Sie uns Ihre aktuellen Daten, wir prüfen sie und melden uns direkt bei Ihnen.
+          Wir prüfen Ihre Strom- und Gasverträge persönlich und vermitteln auf Wunsch einen passenden Tarif.
+          Senden Sie uns Ihre aktuellen Daten, wir sehen sie uns an und melden uns direkt bei Ihnen.
         </p>
         <div class="ctas">
           <a href="#anfrage" class="btn btn-gold">Jetzt Anfrage stellen <span aria-hidden="true">→</span></a>
           <a href="#ablauf" class="link">So läuft es ab</a>
         </div>
+        <ul class="facts" aria-label="Das Wichtigste in Kürze">
+          <li>Für Sie kostenlos</li>
+          <li>Privat- und Gewerbekunden</li>
+          <li>Vertrag direkt mit dem Versorger</li>
+        </ul>
       </div>
 
       <ol id="ablauf" class="steps" aria-label="So läuft es ab">
@@ -45,6 +50,9 @@ h1 { font-size: clamp(2.3rem, 5.6vw, 4.2rem); font-variation-settings: 'opsz' 96
 h1 em { font-style: italic; font-weight: 500; color: var(--gold); }
 .lead { font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: #cfe0e3; max-width: 38rem; }
 .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2rem; margin-top: .5rem; }
+.facts { list-style: none; margin: .25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem; }
+.facts li { font-size: .9rem; font-weight: 600; color: #e6f0f2; padding: .35rem .85rem; border: 1px solid rgb(255 255 255 / .22); border-radius: 999px; }
+.facts li::before { content: '✓'; color: var(--gold); margin-right: .45rem; font-weight: 800; }
 .link { color: #fff; font-weight: 600; text-underline-offset: 5px; text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
 .link:hover { color: var(--gold); }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; counter-reset: s; animation: rise .8s .15s cubic-bezier(.2,.7,.2,1) both; }

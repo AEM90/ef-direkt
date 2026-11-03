@@ -3,17 +3,14 @@ import { onMounted } from 'vue'
 import SiteHeader from './components/SiteHeader.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import HeroSection from './components/HeroSection.vue'
+import TransparencySection from './components/TransparencySection.vue'
 import RequestForm from './components/RequestForm.vue'
 import AboutSection from './components/AboutSection.vue'
 import LegalPage from './components/LegalPage.vue'
+import { legalPages } from './content/legal/index.js'
 
 const path = window.location.pathname.replace(/\/+$/, '') || '/'
-const legal = {
-  '/impressum': { title: 'Impressum', hint: 'Hier folgen die Pflichtangaben nach § 5 DDG (Name und Anschrift des Betreibers, Kontakt, ggf. Registereintrag, Umsatzsteuer-ID, Aufsichts- und Erlaubnisangaben).' },
-  '/datenschutz': { title: 'Datenschutzerklärung', hint: 'Hier folgt die Datenschutzerklärung nach DSGVO (Verantwortlicher, Zwecke und Rechtsgrundlagen, Empfänger wie Hosting-Anbieter Vercel und E-Mail-Provider, Speicherdauer, Betroffenenrechte, WhatsApp-Hinweis).' },
-  '/agb': { title: 'Allgemeine Geschäftsbedingungen', hint: 'Hier folgen die AGB des Betreibers.' },
-}
-const page = legal[path]
+const page = legalPages[path]
 onMounted(() => {
   if (page) document.title = `${page.title} – Energie & Finanz Direkt`
 })
@@ -22,9 +19,10 @@ onMounted(() => {
 <template>
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
   <SiteHeader />
-  <LegalPage v-if="page" v-bind="page" />
+  <LegalPage v-if="page" :title="page.title" :html="page.html" />
   <main v-else id="main">
     <HeroSection />
+    <TransparencySection />
     <RequestForm />
     <AboutSection />
   </main>
