@@ -6,11 +6,10 @@ import { company } from '../content/company.js'
   <section id="ueber-uns" class="about" aria-labelledby="about-title">
     <div class="wrap grid">
       <figure class="portrait">
-        <!-- PLATZHALTER: Porträtfoto von Sergej Leiker (z. B. /public/sergej-leiker.jpg) und <img> statt dieses Blocks einsetzen -->
-        <div class="ph" role="img" aria-label="Platzhalter für das Porträt von Sergej Leiker">
-          <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="46" r="20" /><path d="M20 112c3-26 20-40 40-40s37 14 40 40z" /></svg>
-          <span>Porträtfoto folgt</span>
-        </div>
+        <picture>
+          <source srcset="/sergej-leiker.webp" type="image/webp" />
+          <img class="photo" src="/sergej-leiker.jpg" width="760" height="950" loading="lazy" decoding="async" alt="Porträt von Sergej Leiker vor einer grünen Wiesenlandschaft mit Windrad und Solaranlage" />
+        </picture>
         <figcaption>Sergej Leiker</figcaption>
       </figure>
 
@@ -40,10 +39,7 @@ import { company } from '../content/company.js'
 .grid { display: grid; gap: 3rem; align-items: center; }
 @media (min-width: 860px) { .grid { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 5rem; } }
 .portrait { margin: 0; max-width: 380px; width: 100%; }
-.ph { aspect-ratio: 4/5; display: grid; place-content: center; justify-items: center; gap: .75rem; border-radius: 28px 28px 120px 28px; background: linear-gradient(160deg, var(--petrol-800), var(--petrol-700)); color: #cfe0e3; box-shadow: var(--shadow); position: relative; overflow: hidden; }
-.ph::after { content: ''; position: absolute; right: -20%; bottom: -20%; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(224 173 79 / .45), transparent 65%); }
-.ph svg { width: 45%; fill: rgb(255 255 255 / .22); }
-.ph span { font-size: .9rem; position: relative; z-index: 1; }
+.photo { display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; object-position: center top; border-radius: 28px 28px 120px 28px; box-shadow: var(--shadow); background: var(--petrol-800); }
 figcaption { margin-top: .9rem; font-family: var(--font-display); font-size: 1.15rem; color: var(--petrol-900); }
 .text { display: grid; gap: 1.2rem; justify-items: start; }
 .text h2 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); }
