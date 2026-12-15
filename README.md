@@ -19,4 +19,4 @@ Fehlt etwas, antwortet die API mit 503 und das Formular zeigt einen Fehler – e
 ## Hinweise
 - Vercel begrenzt Request-Bodies von Functions auf 4,5 MB → Uploads insgesamt max. 4 MB.
 - Rate-Limit/Duplikatschutz sind in-memory (pro Function-Instanz). Für harte Limits zusätzlich Vercel Firewall Rate Limiting aktivieren.
-- Platzhalter: Impressum, Datenschutz, AGB, Anschrift/Kontakt im Footer, Porträt und Text „Über uns“ (`src/components/AboutSection.vue`, `LegalPage`/`App.vue`, `SiteFooter.vue`).
+- Platzhalter: Impressum, Datenschutz, AGB, Anschrift/Kontakt im Footer, Text „Über uns“ (`src/components/AboutSection.vue`, `LegalPage`/`App.vue`, `SiteFooter.vue`).
