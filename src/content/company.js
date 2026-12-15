@@ -7,9 +7,10 @@ export const company = {
   strasse: 'Am Schießstande 9',
   plz: '31535',
   ort: 'Neustadt am Rübenberge',
-  telefon: '[PLATZHALTER: Telefonnummer folgt]',
+  telefon: '+49 1575 0442165',
   email: 'info@ef-direkt.de',
-  ustId: '[PLATZHALTER: noch nicht vergeben, beim Finanzamt beantragt – erst eintragen, wenn vorhanden]',
+  // Keine USt-IdNr.: Kleinunternehmer nach § 19 UStG. Erst eintragen (und im Impressum wieder anzeigen), wenn eine vergeben ist.
+  ustId: '',
   domain: 'ef-direkt.de',
   stand: '03.11.2026',
 }
