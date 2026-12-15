@@ -9,8 +9,8 @@
  * Deshalb liegt das Upload-Limit standardmäßig bei 4 MB gesamt.
  */
 import Busboy from 'busboy'
-import nodemailer from 'nodemailer'
 import { createHash } from 'node:crypto'
+import { HttpError, send, clientIp, createRateLimiter, clean, oneLine, EMAIL_RE, PHONE_RE, esc, smtpConfig, createTransport, mailTable } from './_lib/common.js'
 
 const MAX_TOTAL_BYTES = Math.floor(Number(process.env.UPLOAD_MAX_TOTAL_MB || 4) * 1024 * 1024)
 const MAX_FILES = 5
@@ -32,42 +32,8 @@ const ALLOWED_FILES = {
 const CONTACT_METHODS = ['telefon', 'email', 'whatsapp']
 const ENERGY_TYPES = ['strom', 'gas']
 
-// Best-effort-Speicher; bei Serverless pro Instanz. Für harte Limits zusätzlich Vercel Firewall nutzen.
-const hits = new Map()
+const checkRateLimit = createRateLimiter(RATE_LIMIT, 'Es wurden zu viele Anfragen von Ihrer Verbindung gesendet. Bitte versuchen Sie es später erneut.')
 const recent = new Map()
-
-class HttpError extends Error {
-  constructor(status, message, fields) {
-    super(message)
-    this.status = status
-    this.fields = fields
-  }
-}
-
-function send(res, status, body) {
-  res.statusCode = status
-  res.setHeader('Content-Type', 'application/json; charset=utf-8')
-  res.setHeader('Cache-Control', 'no-store')
-  res.setHeader('X-Content-Type-Options', 'nosniff')
-  res.end(JSON.stringify(body))
-}
-
-function clientIp(req) {
-  const xf = req.headers['x-forwarded-for']
-  return (typeof xf === 'string' ? xf.split(',')[0].trim() : '') || req.socket?.remoteAddress || 'unknown'
-}
-
-function checkRateLimit(ip) {
-  const now = Date.now()
-  const list = (hits.get(ip) || []).filter((t) => now - t < RATE_LIMIT.windowMs)
-  if (list.length >= RATE_LIMIT.max) {
-    hits.set(ip, list)
-    throw new HttpError(429, 'Es wurden zu viele Anfragen von Ihrer Verbindung gesendet. Bitte versuchen Sie es später erneut.')
-  }
-  list.push(now)
-  hits.set(ip, list)
-  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < RATE_LIMIT.windowMs)) hits.delete(k)
-}
 
 function parseMultipart(req) {
   return new Promise((resolve, reject) => {
@@ -114,16 +80,6 @@ function parseMultipart(req) {
     req.pipe(bb)
   })
 }
-
-const clean = (v, max = 200) =>
-  String(v ?? '')
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
-    .trim()
-    .slice(0, max)
-const oneLine = (v, max = 200) => clean(v, max).replace(/[\r\n\t]+/g, ' ')
-
-const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i
-const PHONE_RE = /^\+?[0-9 ()/\-.]{6,25}$/
 
 function validate(f) {
   const errors = {}
@@ -190,16 +146,6 @@ function validateFiles(files) {
   return accepted
 }
 
-function smtpConfig() {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_TO } = process.env
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !MAIL_FROM || !MAIL_TO) return null
-  const port = Number(SMTP_PORT || 587)
-  const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465
-  return { host: SMTP_HOST, port, secure, user: SMTP_USER, pass: SMTP_PASS, from: MAIL_FROM, to: MAIL_TO }
-}
-
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-
 function buildMail(d, attachments) {
   const kontakt = { telefon: `Telefon: ${d.telefon}`, email: `E-Mail: ${d.email}`, whatsapp: `WhatsApp: ${d.whatsapp}` }[d.kontaktart]
   const rows = [
@@ -216,11 +162,7 @@ function buildMail(d, attachments) {
     ['Nachricht', d.nachricht || '–'],
     ['Einwilligungen', 'AGB akzeptiert; Datenschutzhinweis bestätigt'],
   ]
-  const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n')
-  const html =
-    '<table cellpadding="6" style="font-family:Arial,sans-serif;font-size:14px;border-collapse:collapse">' +
-    rows.map(([k, v]) => `<tr><td style="color:#555;vertical-align:top"><b>${esc(k)}</b></td><td>${esc(v).replace(/\n/g, '<br>')}</td></tr>`).join('') +
-    '</table>'
+  const { text, html } = mailTable(rows)
   return { text, html }
 }
 
@@ -277,17 +219,7 @@ export default async function handler(req, res) {
       throw new HttpError(429, 'Diese Anfrage haben wir soeben erhalten. Bitte senden Sie sie nicht mehrfach ab.')
     }
 
-    const transporter = nodemailer.createTransport({
-      host: cfg.host,
-      port: cfg.port,
-      secure: cfg.secure,
-      auth: { user: cfg.user, pass: cfg.pass },
-      requireTLS: !cfg.secure && process.env.SMTP_REQUIRE_TLS !== 'false',
-      tls: { minVersion: 'TLSv1.2' },
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 20000,
-    })
+    const transporter = createTransport(cfg)
     const { text, html } = buildMail(data, attachments)
     const replyTo = data.kontaktart === 'email' ? data.email : data.weitereEmail || undefined
     try {

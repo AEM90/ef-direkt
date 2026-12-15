@@ -2,6 +2,7 @@
 import { nextTick, onMounted, reactive, ref, computed, watch } from 'vue'
 import FormField from './FormField.vue'
 import FileUpload from './FileUpload.vue'
+import TariffCalculator from './TariffCalculator.vue'
 import { validateContact, validateSupply, validateFiles } from '../lib/validation.js'
 
 const initial = () => ({
@@ -20,6 +21,27 @@ const serverMessage = ref('')
 const startedAt = ref(Date.now())
 const summary = ref(null)
 const showHelp = ref(false)
+
+// Tabs: persönliche Anfrage | selbst berechnen (#selbst-berechnen öffnet direkt den Rechner)
+const tabs = [
+  { id: 'persoenlich', label: 'Persönliche Anfrage' },
+  { id: 'rechner', label: 'Selbst berechnen' },
+]
+const mode = ref(window.location.hash === '#selbst-berechnen' ? 'rechner' : 'persoenlich')
+async function selectTab(id, focus = false) {
+  mode.value = id
+  if (focus) {
+    await nextTick()
+    document.getElementById(`tab-${id}`)?.focus()
+  }
+}
+function onTabKey(e) {
+  const i = tabs.findIndex((t) => t.id === mode.value)
+  const map = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }
+  if (!(e.key in map)) return
+  e.preventDefault()
+  selectTab(tabs[(map[e.key] + tabs.length) % tabs.length].id, true)
+}
 
 const steps = [
   { n: 1, label: 'Aktuelle Versorgung' },
@@ -120,15 +142,42 @@ onMounted(() => (startedAt.value = Date.now()))
 </script>
 
 <template>
-  <section id="anfrage" class="request" aria-labelledby="anfrage-title">
+  <section id="anfrage" class="request" :class="{ wide: mode === 'rechner' }" aria-labelledby="anfrage-title">
     <div class="wrap">
       <div class="intro">
-        <p class="eyebrow">Unverbindliche Anfrage</p>
-        <h2 id="anfrage-title">Ihre Daten in zwei Schritten</h2>
-        <p class="lead">Nennen Sie uns Ihre aktuelle Versorgung und wie wir Sie erreichen. Wir prüfen Ihre Angaben und melden uns auf dem Weg, den Sie bevorzugen.</p>
+        <template v-if="mode === 'persoenlich'">
+          <p class="eyebrow">Unverbindliche Anfrage</p>
+          <h2 id="anfrage-title">Ihre Daten in zwei Schritten</h2>
+          <p class="lead">Nennen Sie uns Ihre aktuelle Versorgung und wie wir Sie erreichen. Wir prüfen Ihre Angaben und melden uns auf dem Weg, den Sie bevorzugen.</p>
+        </template>
+        <template v-else>
+          <p class="eyebrow">Online-Tarifrechner</p>
+          <h2 id="anfrage-title">Tarife selbst berechnen</h2>
+          <p class="lead">Wählen Sie Strom oder Gas, vergleichen Sie die Tarife für Ihre Postleitzahl und schließen Sie bei Bedarf direkt online ab.</p>
+        </template>
       </div>
 
       <div class="card">
+        <div class="tabs" role="tablist" aria-label="Art der Anfrage">
+          <button
+            v-for="t in tabs"
+            :id="`tab-${t.id}`"
+            :key="t.id"
+            type="button"
+            role="tab"
+            :aria-selected="mode === t.id"
+            :aria-controls="`panel-${t.id}`"
+            :tabindex="mode === t.id ? 0 : -1"
+            @click="selectTab(t.id)"
+            @keydown="onTabKey"
+          >{{ t.label }}</button>
+        </div>
+
+        <div v-show="mode === 'rechner'" id="panel-rechner" role="tabpanel" aria-labelledby="tab-rechner">
+          <TariffCalculator />
+        </div>
+
+        <div v-show="mode === 'persoenlich'" id="panel-persoenlich" role="tabpanel" aria-labelledby="tab-persoenlich">
         <!-- Erfolg -->
         <div v-if="status === 'success'" class="success" role="status" tabindex="-1">
           <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#e6f1df" stroke="#3f8a2f" stroke-width="2"/><path d="M16 29l8 8 16-18" fill="none" stroke="#2d6a22" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -293,6 +342,7 @@ onMounted(() => (startedAt.value = Date.now()))
             <p class="note">Die Anfrage ist unverbindlich. Wir geben Ihre Daten nicht an Dritte weiter, außer dies ist zur Bearbeitung Ihrer Anfrage erforderlich.</p>
           </fieldset>
         </form>
+        </div>
       </div>
     </div>
   </section>
@@ -305,6 +355,14 @@ onMounted(() => (startedAt.value = Date.now()))
 .intro { display: grid; gap: 1rem; }
 .intro h2 { font-size: clamp(2rem, 4vw, 2.9rem); }
 .lead { color: var(--ink-soft); font-size: 1.1rem; max-width: 34rem; }
+.request.wide .wrap { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.request.wide .intro { position: static; max-width: 46rem; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; padding: .35rem; margin-bottom: 1.75rem; background: var(--paper-2); border-radius: 14px; }
+.tabs button { min-height: 48px; border: 0; border-radius: 10px; background: transparent; font: 700 1rem var(--font-body); color: var(--ink-soft); cursor: pointer; transition: background .15s, color .15s; }
+.tabs button:hover { color: var(--petrol-900); }
+.tabs button[aria-selected='true'] { background: #fff; color: var(--petrol-900); box-shadow: 0 1px 3px rgb(11 47 55 / .14), inset 0 -3px 0 var(--gold); }
+.tabs button:focus-visible { outline: 3px solid var(--gold-strong); outline-offset: 2px; }
+.request.wide .tabs { max-width: 34rem; }
 .card { background: #fff; border-radius: 22px; box-shadow: var(--shadow); padding: clamp(1.25rem, 4vw, 2.5rem); border: 1px solid var(--line); }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 1.4rem; }
 legend { padding: 0; margin-bottom: 1.4rem; float: left; width: 100%; }

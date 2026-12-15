@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { company } from '../content/company.js'
+import { partnerRevocationUrl } from '../content/links.js'
 
 const isPlaceholder = (v) => String(v).startsWith('[')
 const telHref = computed(() => {
@@ -46,6 +47,18 @@ const telHref = computed(() => {
         <a href="/datenschutz">Datenschutz</a>
         <a href="/agb">AGB</a>
       </nav>
+
+      <div class="col revoke">
+        <h2>Widerruf</h2>
+        <a href="/widerruf" class="rbtn">
+          <strong>Vertrag widerrufen</strong>
+          <span>Persönliche Anfrage &amp; Beratung</span>
+        </a>
+        <a :href="partnerRevocationUrl" target="_blank" rel="noopener" class="rbtn">
+          <strong>Vertrag widerrufen <span aria-hidden="true">↗</span></strong>
+          <span>Online selbst berechnet</span>
+        </a>
+      </div>
     </div>
     <div class="wrap copy">© {{ new Date().getFullYear() }} {{ company.firma }} – Inh. {{ company.inhaber }}</div>
   </footer>
@@ -54,7 +67,7 @@ const telHref = computed(() => {
 <style scoped>
 .footer { background: var(--petrol-950); color: #b9ced2; padding: 3rem 0 1.5rem; }
 .row { display: grid; gap: 2.25rem 2rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-@media (min-width: 900px) { .row { grid-template-columns: 1.6fr 1.2fr 1fr 1fr; } }
+@media (min-width: 1000px) { .row { grid-template-columns: 1.5fr 1.15fr 1fr .8fr 1.25fr; } }
 .name { font-family: var(--font-display); font-size: 1.5rem; color: #fff; font-weight: 600; }
 .name span { color: var(--gold); }
 .tag { letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; margin-top: .25rem; }
@@ -65,5 +78,10 @@ address { font-style: normal; }
 .lines { margin-top: .5rem; }
 .footer a { color: #fff; text-underline-offset: 4px; }
 .footer a:hover { color: var(--gold); }
+.rbtn { display: grid; gap: .1rem; padding: .65rem .9rem; border: 1.5px solid var(--gold); border-radius: 12px; text-decoration: none; transition: background .15s; }
+.footer .rbtn:hover { background: rgb(224 173 79 / .14); color: #fff; }
+.rbtn strong { color: var(--gold); font-size: .98rem; }
+.rbtn span { font-size: .82rem; color: #b9ced2; }
+.revoke { gap: .6rem; }
 .copy { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgb(255 255 255 / .12); font-size: .85rem; }
 </style>

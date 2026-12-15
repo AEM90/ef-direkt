@@ -13,7 +13,7 @@
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'" }
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src https://www.procheck24.de https://*.procheck24.de; form-action 'self'; frame-ancestors 'none'; base-uri 'self'" }
       ]
     },
     {
@@ -21,5 +21,5 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ],
-  "functions": { "api/anfrage.js": { "maxDuration": 30 } }
+  "functions": { "api/anfrage.js": { "maxDuration": 30 }, "api/widerruf.js": { "maxDuration": 30 } }
 }

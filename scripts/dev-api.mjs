@@ -8,8 +8,9 @@ if (existsSync('.env')) {
     if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^"(.*)"$/, '$1')
   }
 }
-const { default: handler } = await import('../api/anfrage.js')
+const { default: anfrage } = await import('../api/anfrage.js')
+const { default: widerruf } = await import('../api/widerruf.js')
 const port = Number(process.env.API_PORT || 3001)
 http
-  .createServer((req, res) => (req.url.startsWith('/api/anfrage') ? handler(req, res) : ((res.statusCode = 404), res.end())))
-  .listen(port, () => console.log(`API: http://localhost:${port}/api/anfrage`))
+  .createServer((req, res) => (req.url.startsWith('/api/anfrage') ? anfrage(req, res) : req.url.startsWith('/api/widerruf') ? widerruf(req, res) : ((res.statusCode = 404), res.end())))
+  .listen(port, () => console.log(`API: http://localhost:${port}/api/anfrage und /api/widerruf`))
